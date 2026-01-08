@@ -1,6 +1,7 @@
 package api.test;
 
 
+import org.testng.Assert;
 import org.testng.annotations.Test;
 import api.endpoints.UserEndPoints;
 import api.payload.User;
@@ -9,6 +10,8 @@ import io.restassured.response.Response;
 
 
 public class DataDrivenTest {
+	
+	static String userName;
 
 	@Test(priority=1, dataProvider="ExcelData",dataProviderClass=DataProviders.class)
 	public void testPostUser(String id, String username, String firstName,String lastName, String email, String password, String phone) {
@@ -24,6 +27,16 @@ public class DataDrivenTest {
 		userPayLoad.setPhone(phone);
 
 		Response response = UserEndPoints.CreateUser(userPayLoad);
-		response.then().statusCode(200);
+		Assert.assertEquals(response.getStatusCode(), 200);
+		
+		userName = username;
 	}
+	@Test(priority=2 , dependsOnMethods = "testPostUser")
+	public void testGetUserName() {
+		Response response = UserEndPoints.ReadUser(userName);
+		response.then().log().all();
+		response.statusCode();
+		Assert.assertEquals(response.getStatusCode(), 200);
+	}
+	
 }
